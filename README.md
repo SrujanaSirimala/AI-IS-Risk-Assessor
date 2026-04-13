@@ -2,7 +2,7 @@
 
 An automated IT risk assessment workflow built on **n8n** that leverages an AI agent to identify, score, and log information system risks into a structured risk register. Given any IT system and scenario description, the tool produces a comprehensive risk register aligned with industry-standard frameworks such as NIST SP 800-53, ISO 27001, GDPR, PCI DSS, and HITRUST.
 
-Built as a solo project for the **CIS 8600 — AI for Innovation Experience** course during my Master's in Information Systems.
+Built as a solo project during my Master's in Information Systems with a focus on AI for Business Innovation.
 
 ---
 
