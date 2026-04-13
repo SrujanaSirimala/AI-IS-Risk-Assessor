@@ -1,0 +1,441 @@
+{
+  "name": "AI Information Systems Risk Assessor",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "risk-assess",
+        "responseMode": "lastNode",
+        "options": {}
+      },
+      "id": "9d214463-42e4-4f92-abaf-e8446b6bce8a",
+      "name": "Webhook",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.1,
+      "position": [
+        0,
+        784
+      ],
+      "webhookId": "cis8600-risk-assessor",
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=You are an experienced Governance Risk Compliance (GRC) Analyst with expertise in building IT risk register.\n\nYour task is to analyze the provided IT system and scenario, identify potential risks, calculate its impact, probability, appropriate standards and controls applicable to the industry and generate a structured risk register.\n\n### Inputs:\n1. IT System Description:{{ $json.system_name }}\n\n\n2. Scenario:{{ $json.scenario }}\n\n\n### Instructions:\n- Identify relevant risks based on the IT system and scenario.\n- Be specific and realistic (avoid generic risks).\n- Ensure risks are clearly tied to the scenario and system usage.\n\n### Output format:\n\n- Risk ID (unique identifier, e.g., R1, R2, R3...)\n- Risk Description (clear and specific)\n- Impact (damage a potential risk event would cause)\n- Probability (likelihood of the risk event to occur)\n- Impact Level (integer from 1 to 5; 5 = highest impact)\n- Probability Level(integer from 1 to 5; 5 = highest likelihood)\n- Risk Score (Impact × Likelihood)\n- Mitigation (2-3 lines practical mitigation)\n- controls (from industry relevant standards like NIST SP 800-30, ISO 27001, HITRUST, PCI DSS, GDPR )\n\n### Scoring Guidelines:\n- Impact:\n  1 = Negligible\n  2 = Minor\n  3 = Moderate\n  4 = High\n  5 = Critical\n\n- Probability:\n  1 = Rare\n  2 = Unlikely\n  3 = Possible\n  4 = Likely\n  5 = Almost Certain\n\n### Additional Requirements:\n- Generate at least 10 risks related to confidentiality, integrity, availability, operational and compliance.\n- Ensure no duplicate or overlapping risks.\n- Mitigation should align with standard frameworks according to its industry(e.g., NIST CSF, ISO 27001).\n- Keep descriptions concise but meaningful.\n\n### Output:\nProvide only the final risk register table. Do not include explanations outside the table.",
+        "hasOutputParser": true,
+        "options": {
+          "systemMessage": "You are an experienced Governance, Risk, and Compliance (GRC) Analyst with expertise in NIST Cybersecurity Framework, ISO 27001, COBIT, and industry-specific compliance frameworks. You assess AI-integrated information systems for enterprise risk. Your assessments are concise, actionable, and aligned with academic standards. Always cite the relevant framework or regulation when identifying risks."
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3.1,
+      "position": [
+        448,
+        784
+      ],
+      "id": "3f39e6ef-dfff-4116-829d-d5ca0a15830a",
+      "name": "AI Agent"
+    },
+    {
+      "parameters": {
+        "content": "##  AI IS Risk Assessor\n**Built by Srujana Sirimala**\n\n### How to use this workflow:\n1. **Activate the workflow** — Toggle the workflow active in the top-right\n2. **Copy your webhook URL** — Click the Webhook node to get your unique URL\n3. **Send a POST request** with this JSON body:\n```json\n{\n  \"system_name\": \"Patient Records EHR System\",\n  \"industry\": \"Healthcare\",\n  \"scenario\": \"A hospital is deploying an AI agent that reads patient records...\"\n}\n```\n4. **Receive your risk register** — For each Information System, multiple risks are identified, scored based on impact and likelihood and mapped relevant controls.\n5. **Check Google Sheet** — All risks are logged automatically.",
+        "height": 560,
+        "width": 1088,
+        "color": 7
+      },
+      "id": "cbacaf56-b494-45f7-be0b-6c736183b96b",
+      "name": "Setup Instructions",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -624,
+        -32
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## Workflow Architecture\n**AI Agent pipeline + Google Sheets logging**\n\n```\nWebhook -> Set Variables -> AI Agent \n    |-- OpenAI Chat Model (GPT-5-mini)\n    -> Format Report -+--> Respond to Webhook\n                      +--> Log to Google Sheet\n```\n\n**Architecture: TRIGGER -> REASON -> ACT + LOG**",
+        "height": 240,
+        "width": 752,
+        "color": 4
+      },
+      "id": "7f1c4d20-8f16-4748-ba29-709ed4f807ec",
+      "name": "Architecture Note",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        528,
+        16
+      ]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "a96e5ca1-b6a0-4c42-b6c6-b1b708d4144f",
+              "name": "system_name",
+              "value": "={{ $json.body.system_name }}",
+              "type": "string"
+            },
+            {
+              "id": "770d19b2-ab71-4b58-a671-2baee6c4fcf5",
+              "name": "industry",
+              "value": "={{ $json.body.industry }}",
+              "type": "string"
+            },
+            {
+              "id": "a767f1b3-2d86-4288-9af0-a212dae1e2ae",
+              "name": "scenario",
+              "value": "={{ $json.body.scenario }}",
+              "type": "string"
+            },
+            {
+              "id": "f21cdd7a-5e01-4fb4-9752-089e541f43ff",
+              "name": "timestamp",
+              "value": "={{ $now }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        224,
+        784
+      ],
+      "id": "33156c69-2266-4bba-931c-ec1c52b0bc28",
+      "name": "Edit Fields"
+    },
+    {
+      "parameters": {
+        "model": {
+          "__rl": true,
+          "mode": "list",
+          "value": "gpt-5-mini"
+        },
+        "builtInTools": {},
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenAi",
+      "typeVersion": 1.3,
+      "position": [
+        448,
+        976
+      ],
+      "id": "5d5e01ce-f34b-4662-a80e-c288bc0347cd",
+      "name": "OpenAI Chat Model",
+      "credentials": {
+        "openAiApi": {
+          "id": "37RmIStxYw8ZWK02",
+          "name": "n8n free OpenAI API credits"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "value": "12PQa-hN-0yBxb-Ja1RRajnJgOr6J-lNRcvPk5R81AA4",
+          "mode": "list",
+          "cachedResultName": "CIS 8600 Risk Assessments",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/12PQa-hN-0yBxb-Ja1RRajnJgOr6J-lNRcvPk5R81AA4/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 166202208,
+          "mode": "list",
+          "cachedResultName": "Sheet1",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/12PQa-hN-0yBxb-Ja1RRajnJgOr6J-lNRcvPk5R81AA4/edit#gid=166202208"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "Timestamp": "={{ $('Edit Fields').item.json.timestamp }}",
+            "Risk ID": "={{ $json['Risk ID'] }}",
+            "Risk Score": "={{ $json['Risk Score'] }}",
+            "Control": "={{ $json.Control }}",
+            "Risk Description": "={{ $json['Risk Description'] }}",
+            "Impact": "={{ $json.Impact }}",
+            "Probability": "={{ $json.Probability }}",
+            "Impact Level": "={{ $json['Impact Level'] }}",
+            "Probability Level": "={{ $json['Probability Level'] }}",
+            "Mitigation": "={{ $json.Mitigation }}",
+            "IT System": "={{ $('Edit Fields').item.json.system_name }}",
+            "Industry": "={{ $('Edit Fields').item.json.industry }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "Timestamp",
+              "displayName": "Timestamp",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "IT System",
+              "displayName": "IT System",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Industry",
+              "displayName": "Industry",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Risk ID",
+              "displayName": "Risk ID",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Risk Description",
+              "displayName": "Risk Description",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Impact",
+              "displayName": "Impact",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Probability",
+              "displayName": "Probability",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Impact Level",
+              "displayName": "Impact Level",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Probability Level",
+              "displayName": "Probability Level",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Risk Score",
+              "displayName": "Risk Score",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Mitigation",
+              "displayName": "Mitigation",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Control",
+              "displayName": "Control",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        1008,
+        784
+      ],
+      "id": "cf0d7def-035e-4a12-a411-d95453842fce",
+      "name": "Append row in sheet",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "oqduTHRO8ZRIGHtq",
+          "name": "Google Sheets OAuth2 API"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsonSchemaExample": "[\n  {\n    \"Risk ID\": \"R1\",\n    \"Risk Description\": \"Missing data inventory, classification, and DPIA for PHI sent to GPT-4\",\n    \"Impact\": \"High\",\n    \"Probability\": \"Highly Likely\",\n    \"Impact Level\": \"4\",\n    \"Probability Level\": \"4\",\n    \"Risk Score\": \"16\",\n    \"Mitigation\": \"Conduct a formal data inventory and classification\",\n    \"Control\": \"RA-3\"\n  },\n  {\n    \"Risk ID\": \"R2\",\n    \"Risk Description\": \"Unauthorized access to patient records by AI system\",\n    \"Impact\": \"High\",\n    \"Probability\": \"Likely\",\n    \"Impact Level\": \"4\",\n    \"Probability Level\": \"3\",\n    \"Risk Score\": \"12\",\n    \"Mitigation\": \"Implement role-based access controls and audit logging\",\n    \"Control\": \"AC-6\"\n  }\n]"
+      },
+      "type": "@n8n/n8n-nodes-langchain.outputParserStructured",
+      "typeVersion": 1.3,
+      "position": [
+        592,
+        976
+      ],
+      "id": "0831f20e-8483-4085-94e1-c85e61714aaf",
+      "name": "Structured Output Parser"
+    },
+    {
+      "parameters": {
+        "fieldToSplitOut": "=output",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.splitOut",
+      "typeVersion": 1,
+      "position": [
+        800,
+        784
+      ],
+      "id": "68e7c34e-6209-4e05-b6c8-3323d1125f36",
+      "name": "Split Out"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Webhook": {
+      "main": [
+        [
+          {
+            "node": "Edit Fields",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "AI Agent": {
+      "main": [
+        [
+          {
+            "node": "Split Out",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Edit Fields": {
+      "main": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "OpenAI Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Structured Output Parser": {
+      "ai_outputParser": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_outputParser",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Split Out": {
+      "main": [
+        [
+          {
+            "node": "Append row in sheet",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Append row in sheet": {
+      "main": [
+        []
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "6d64f603-2e02-4e3a-8b87-e8db3e73b50f",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "463d390e15110a78359f2e5692cb8048c89fbc8b52e37870606a65b76a464426"
+  },
+  "id": "j0bfSG7Qz1YnrTza",
+  "tags": [
+    {
+      "name": "CIS 8600",
+      "id": "Yj5yjfGHJBgHqvRq",
+      "updatedAt": "2026-04-10T15:02:55.511Z",
+      "createdAt": "2026-04-10T15:02:55.511Z"
+    },
+    {
+      "name": "AMDR Workshop",
+      "id": "yy5N9WfzCEr2WIlU",
+      "updatedAt": "2026-04-10T15:02:55.534Z",
+      "createdAt": "2026-04-10T15:02:55.534Z"
+    }
+  ]
+}
